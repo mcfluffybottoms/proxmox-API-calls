@@ -1,8 +1,8 @@
 from proxmoxer import ProxmoxAPI
-
+from proxmoxer.tools import Tasks
 from utils import basic_blocking_task_status
 
-TIMEOUT = 2 # seconds
+TIMEOUT = 1000.0
 
 #### START / STOP CONTAINER ####
 
@@ -17,8 +17,8 @@ def start_container(connection: ProxmoxAPI, node_name: str, vmid: str):
         return { "starting": False, "exitstatus": "Error: already started." }
 
     upid = connection.nodes(node_name).lxc(vmid).status.start.post()
-    exitstatus = basic_blocking_task_status(connection, node_name, upid)
-    return { "starting": True, "exitstatus": exitstatus }
+    Tasks.blocking_status(connection, upid, timeout=TIMEOUT)
+    return { "starting": True }
 
 def stop_container(connection: ProxmoxAPI, node_name: str, vmid: str):
     status = get_container_status(connection, node_name, vmid)
@@ -27,8 +27,8 @@ def stop_container(connection: ProxmoxAPI, node_name: str, vmid: str):
         return { "starting": False, "exitstatus": "Error: already stopped." }
 
     upid = connection.nodes(node_name).lxc(vmid).status.stop.post()
-    exitstatus = basic_blocking_task_status(connection, node_name, upid)
-    return { "starting": True, "exitstatus": exitstatus }
+    Tasks.blocking_status(connection, upid, timeout=TIMEOUT)
+    return { "starting": True }
 
 #### PRETTYPRINT ####
 
@@ -39,7 +39,7 @@ def PRETTYPRINT_start_container(connection: ProxmoxAPI, node_name: str, vmid: st
         print(f"    Container {vmid} already started.")
         return
     else:
-        print(f"    Container start finished with exit status {request["exitstatus"]}.")
+        print(f"    Container start finished.")
     return  request
 
 def PRETTYPRINT_stop_container(connection: ProxmoxAPI, node_name: str, vmid: str):
@@ -49,7 +49,7 @@ def PRETTYPRINT_stop_container(connection: ProxmoxAPI, node_name: str, vmid: str
         print(f"    Container {vmid} already stopped.")
         return
     else:
-        print(f"    Container stop finished with exit status {request["exitstatus"]}.")
+        print(f"    Container stop finished.")
     return  request
 
 #### START / STOP ALL CONTAINERS ####

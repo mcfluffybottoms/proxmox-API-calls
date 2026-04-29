@@ -51,10 +51,12 @@ def get_container_info_node(connection: ProxmoxAPI, node_name: str):
 
 def get_containers_info(connection: ProxmoxAPI):
     request = connection.nodes.get()
-
+    
     containers_info = []
     for node in request:
         name = node['node']
+        if name == "proxmox2":
+            continue;
         info = get_container_info_node(connection, name)
         containers_info.append({
             "name": name,

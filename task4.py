@@ -5,9 +5,9 @@ from get_container_info import PRETTYPRINT_allnodes_containers_info, get_contain
 from nodes_info import NodeAuth
 from start_delete_container import PRETTYPRINT_start_container, PRETTYPRINT_stop_container
 
-def main():
+def task4():
     # connection
-    node = NodeAuth("192.168.0.18:8006", "root@pam", "12345678")
+    node = NodeAuth("192.168.0.18:8006", "root@pam", "12345678", "192.168.0.18")
     connection = ProxmoxAPI(node.proxmox_host, user=node.username, password=node.password, verify_ssl=False)
 
     # # TASK 1
@@ -25,6 +25,3 @@ def main():
     PRETTYPRINT_create_default_container(connection, "proxmox3", "107")
     PRETTYPRINT_delete_default_container(connection, "proxmox3", "107")
     PRETTYPRINT_delete_default_container(connection, "proxmox3", "107")
-
-
-main()
